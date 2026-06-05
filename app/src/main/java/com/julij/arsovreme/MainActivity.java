@@ -2,6 +2,8 @@ package com.julij.arsovreme;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.net.http.SslCertificate;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -33,6 +35,24 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public boolean shouldOverrideKeyEvent(WebView view, KeyEvent event) {
             return false;
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            if (url == null) {
+                return false;
+            }
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                return false;
+            }
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                view.getContext().startActivity(intent);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
     }
 }
